@@ -1,7 +1,7 @@
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { TaskCard } from './TaskCard'
-import type { Task, TaskStatus } from '../types/task'
+import type { Task, TaskStatus, TeamMember, Label } from '../types/task'
 import './Column.css'
 
 interface ColumnProps {
@@ -9,6 +9,9 @@ interface ColumnProps {
   title: string
   tasks: Task[]
   onDeleteTask: (id: string) => void
+  onOpenTask: (task: Task) => void
+  getAssignees: (taskId: string) => TeamMember[]
+  getLabels: (taskId: string) => Label[]
 }
 
 const COLUMN_ACCENT: Record<TaskStatus, string> = {
@@ -18,16 +21,13 @@ const COLUMN_ACCENT: Record<TaskStatus, string> = {
   done: 'var(--col-done)',
 }
 
-export function Column({ id, title, tasks, onDeleteTask }: ColumnProps) {
+export function Column({ id, title, tasks, onDeleteTask, onOpenTask, getAssignees, getLabels }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id })
 
   return (
     <div className="column">
       <div className="column__header">
-        <span
-          className="column__dot"
-          style={{ background: COLUMN_ACCENT[id] }}
-        />
+        <span className="column__dot" style={{ background: COLUMN_ACCENT[id] }} />
         <h2 className="column__title">{title}</h2>
         <span className="column__count">{tasks.length}</span>
       </div>
@@ -41,7 +41,14 @@ export function Column({ id, title, tasks, onDeleteTask }: ColumnProps) {
             <div className="column__empty">No tasks yet</div>
           ) : (
             tasks.map((task) => (
-              <TaskCard key={task.id} task={task} onDelete={onDeleteTask} />
+              <TaskCard
+                key={task.id}
+                task={task}
+                onDelete={onDeleteTask}
+                onOpen={onOpenTask}
+                assignees={getAssignees(task.id)}
+                labels={getLabels(task.id)}
+              />
             ))
           )}
         </SortableContext>

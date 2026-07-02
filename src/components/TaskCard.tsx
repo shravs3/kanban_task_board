@@ -1,11 +1,14 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { Task } from '../types/task'
+import type { Task, Label, TeamMember } from '../types/task'
 import './TaskCard.css'
 
 interface TaskCardProps {
   task: Task
   onDelete: (id: string) => void
+  onOpen: (task: Task) => void
+  assignees?: TeamMember[]
+  labels?: Label[]
 }
 
 function formatDueDate(dateStr: string | null) {
@@ -23,7 +26,7 @@ function formatDueDate(dateStr: string | null) {
   return { label, urgency: 'normal' }
 }
 
-export function TaskCard({ task, onDelete }: TaskCardProps) {
+export function TaskCard({ task, onDelete, onOpen, assignees = [], labels = [] }: TaskCardProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: task.id })
 
@@ -41,7 +44,8 @@ export function TaskCard({ task, onDelete }: TaskCardProps) {
       style={style}
       {...attributes}
       {...listeners}
-      className="task-card"
+      className={`task-card task-card--${task.status}`}
+      onClick={() => onOpen(task)}
     >
       <div className="task-card__header">
         <span className={`task-card__priority task-card__priority--${task.priority}`} />
@@ -60,11 +64,38 @@ export function TaskCard({ task, onDelete }: TaskCardProps) {
       {task.description && (
         <p className="task-card__description">{task.description}</p>
       )}
-      {due && (
-        <span className={`task-card__due task-card__due--${due.urgency}`}>
-          {due.label}
-        </span>
+
+      {labels.length > 0 && (
+        <div className="task-card__labels">
+          {labels.map((l) => (
+            <span key={l.id} className="task-card__label-chip" style={{ background: l.color }}>
+              {l.name}
+            </span>
+          ))}
+        </div>
       )}
+
+      <div className="task-card__footer">
+        {due && (
+          <span className={`task-card__due task-card__due--${due.urgency}`}>
+            {due.label}
+          </span>
+        )}
+        {assignees.length > 0 && (
+          <div className="task-card__avatars">
+            {assignees.slice(0, 3).map((a) => (
+              <span
+                key={a.id}
+                className="task-card__avatar"
+                style={{ background: a.color }}
+                title={a.name}
+              >
+                {a.name.charAt(0).toUpperCase()}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

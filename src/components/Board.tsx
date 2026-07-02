@@ -10,13 +10,16 @@ import {
 import type { DragStartEvent, DragEndEvent } from '@dnd-kit/core'
 import { Column } from './Column'
 import { TaskCard } from './TaskCard'
-import type { Task, TaskStatus } from '../types/task'
+import type { Task, TaskStatus, TeamMember, Label } from '../types/task'
 import './Board.css'
 
 interface BoardProps {
   tasks: Task[]
   onUpdateStatus: (taskId: string, status: TaskStatus) => void
   onDeleteTask: (id: string) => void
+  onOpenTask: (task: Task) => void
+  getAssignees: (taskId: string) => TeamMember[]
+  getLabels: (taskId: string) => Label[]
 }
 
 const COLUMNS: { id: TaskStatus; title: string }[] = [
@@ -26,7 +29,7 @@ const COLUMNS: { id: TaskStatus; title: string }[] = [
   { id: 'done', title: 'Done' },
 ]
 
-export function Board({ tasks, onUpdateStatus, onDeleteTask }: BoardProps) {
+export function Board({ tasks, onUpdateStatus, onDeleteTask, onOpenTask, getAssignees, getLabels }: BoardProps) {
   const [activeTask, setActiveTask] = useState<Task | null>(null)
 
   const sensors = useSensors(
@@ -46,18 +49,17 @@ export function Board({ tasks, onUpdateStatus, onDeleteTask }: BoardProps) {
 
     if (!over) return
 
-    const activeTask = tasks.find((t) => t.id === active.id)
-    if (!activeTask) return
+    const draggedTask = tasks.find((t) => t.id === active.id)
+    if (!draggedTask) return
 
-    // over.id is either a column id (todo/in_progress/etc) or another task's id
     const overId = over.id as string
     const overColumn = COLUMNS.find((c) => c.id === overId)
     const targetStatus: TaskStatus = overColumn
       ? overColumn.id
-      : (tasks.find((t) => t.id === overId)?.status ?? activeTask.status)
+      : (tasks.find((t) => t.id === overId)?.status ?? draggedTask.status)
 
-    if (targetStatus !== activeTask.status) {
-      onUpdateStatus(activeTask.id, targetStatus)
+    if (targetStatus !== draggedTask.status) {
+      onUpdateStatus(draggedTask.id, targetStatus)
     }
   }
 
@@ -76,12 +78,15 @@ export function Board({ tasks, onUpdateStatus, onDeleteTask }: BoardProps) {
             title={col.title}
             tasks={tasks.filter((t) => t.status === col.id)}
             onDeleteTask={onDeleteTask}
+            onOpenTask={onOpenTask}
+            getAssignees={getAssignees}
+            getLabels={getLabels}
           />
         ))}
       </div>
 
       <DragOverlay>
-        {activeTask ? <TaskCard task={activeTask} onDelete={() => {}} /> : null}
+        {activeTask ? <TaskCard task={activeTask} onDelete={() => {}} onOpen={() => {}} /> : null}
       </DragOverlay>
     </DndContext>
   )

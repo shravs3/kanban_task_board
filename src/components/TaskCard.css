@@ -101,3 +101,63 @@
   background: var(--color-danger-light);
   color: var(--color-danger);
 }
+
+.task-card__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.task-card__label-chip {
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  padding: 1px var(--space-2);
+  border-radius: 999px;
+}
+
+.task-card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-2);
+}
+
+.task-card__avatars {
+  display: flex;
+  margin-left: auto;
+}
+
+.task-card__avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-surface);
+  margin-left: -6px;
+}
+.task-card {
+  border-left: 3px solid transparent;
+}
+
+.task-card--todo {
+  border-left-color: var(--col-todo);
+}
+
+.task-card--in_progress {
+  border-left-color: var(--col-in-progress);
+}
+
+.task-card--in_review {
+  border-left-color: var(--col-in-review);
+}
+
+.task-card--done {
+  border-left-color: var(--col-done);
+}

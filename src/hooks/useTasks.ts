@@ -52,10 +52,20 @@ export function useTasks(userId: string | undefined) {
     }
 
     setTasks((prev) => [data, ...prev])
+
+    await supabase.from('activity_log').insert({
+      task_id: data.id,
+      description: 'Task created',
+      user_id: userId,
+    })
+
     return { data }
   }, [userId])
 
   const updateTaskStatus = useCallback(async (taskId: string, status: TaskStatus) => {
+    const task = tasks.find((t) => t.id === taskId)
+    const prevStatus = task?.status
+
     // Optimistic update — update UI immediately, before the server confirms
     setTasks((prev) =>
       prev.map((t) => (t.id === taskId ? { ...t, status } : t))
@@ -70,8 +80,23 @@ export function useTasks(userId: string | undefined) {
       setError(updateError.message)
       // Roll back on failure
       fetchTasks()
+      return
     }
-  }, [fetchTasks])
+
+    if (userId && prevStatus && prevStatus !== status) {
+      const labelMap: Record<TaskStatus, string> = {
+        todo: 'To Do',
+        in_progress: 'In Progress',
+        in_review: 'In Review',
+        done: 'Done',
+      }
+      await supabase.from('activity_log').insert({
+        task_id: taskId,
+        description: `Moved from ${labelMap[prevStatus]} → ${labelMap[status]}`,
+        user_id: userId,
+      })
+    }
+  }, [fetchTasks, tasks, userId])
 
   const deleteTask = useCallback(async (taskId: string) => {
     setTasks((prev) => prev.filter((t) => t.id !== taskId))
