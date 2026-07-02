@@ -6,3 +6,13 @@
   height: 100%;
   align-items: flex-start;
 }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .board {
+    padding: var(--space-3);
+    gap: var(--space-3);
+    /* Scroll-snap makes swiping between columns feel intentional on touch */
+    scroll-snap-type: x mandatory;
+  }
+}

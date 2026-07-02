@@ -63,3 +63,21 @@
   border: 1.5px dashed var(--color-border);
   border-radius: var(--radius-md);
 }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .column {
+    width: 82vw;
+    min-width: 82vw;
+    max-width: 82vw;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 420px) {
+  .column {
+    width: 88vw;
+    min-width: 88vw;
+    max-width: 88vw;
+  }
+}

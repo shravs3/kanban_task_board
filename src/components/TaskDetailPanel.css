@@ -168,3 +168,27 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
 }
+
+/* ===== Responsive ===== */
+@media (max-width: 480px) {
+  .modal-overlay,
+  .detail-overlay {
+    padding: 0;
+  }
+
+  .modal {
+    max-width: 100%;
+    width: 100%;
+    border-radius: 0;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .detail-panel {
+    max-width: 100%;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+}
